@@ -3,9 +3,11 @@ package com.example.myshoppinglistapp
 import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
@@ -99,21 +101,20 @@ fun ShoppingList(modifier: Modifier = Modifier) {
                     onDismissRequest()
                 },
                 confirmButton = {
-                    TextButton(
-                        onClick = {
-                            onConfirmation()
-                        }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("Confirm")
-                    }
-                },
-                dismissButton = {
-                    TextButton(
-                        onClick = {
+                        Button(onClick = {
                             onDismissRequest()
+                        }, modifier = Modifier.width(100.dp)) {
+                            Text("Add")
                         }
-                    ) {
-                        Text("Dismiss")
+                        Button(onClick = {
+                            onDismissRequest()
+                        }, modifier = Modifier.width(100.dp)) {
+                            Text("Cancel")
+                        }
                     }
                 }
             )
