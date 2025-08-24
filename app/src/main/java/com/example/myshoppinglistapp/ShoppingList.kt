@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,13 +39,19 @@ fun ShoppingList(modifier: Modifier = Modifier) {
             )
         )
     }
+    var showDialog by remember { mutableStateOf(false) }
+
+    val onDismissRequest = { showDialog = false }
+    val onConfirmation = { showDialog = false }
 
     Column(
         modifier = modifier.fillMaxSize(),
         verticalArrangement = Arrangement.Center
     ) {
         Button(
-            onClick = { Log.d("MainActivity", "Button Clicked") },
+            onClick = {
+                showDialog = true
+            },
             modifier = Modifier.align(Alignment.CenterHorizontally)
         ) {
             Text("Add item")
@@ -58,4 +66,40 @@ fun ShoppingList(modifier: Modifier = Modifier) {
             }
         }
     }
+
+    when {
+        showDialog -> {
+            AlertDialog(
+                title = {
+                    Text(text = "Delete Item")
+                },
+                text = {
+                    Text(text = "Are you sure you want to delete this item?")
+                },
+                onDismissRequest = {
+                    onDismissRequest()
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            onConfirmation()
+                        }
+                    ) {
+                        Text("Confirm")
+                    }
+                },
+                dismissButton = {
+                    TextButton(
+                        onClick = {
+                            onDismissRequest()
+                        }
+                    ) {
+                        Text("Dismiss")
+                    }
+                }
+            )
+        }
+    }
+
+
 }
