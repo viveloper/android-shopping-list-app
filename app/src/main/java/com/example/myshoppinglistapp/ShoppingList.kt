@@ -14,7 +14,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,21 +33,25 @@ data class ShoppingItem(
 
 @Composable
 fun ShoppingList(modifier: Modifier = Modifier) {
-    var shoppingItems by remember {
-        mutableStateOf(
-            listOf<ShoppingItem>(
-                ShoppingItem(1, "aaa", 1),
-                ShoppingItem(2, "bbb", 1),
-                ShoppingItem(3, "ccc", 1)
-            )
-        )
-    }
+    var shoppingItems by remember { mutableStateOf(listOf<ShoppingItem>()) }
     var showDialog by remember { mutableStateOf(false) }
     var itemName by remember { mutableStateOf("") }
-    var itemQuantity by remember { mutableStateOf("") }
+    var itemQuantity by remember { mutableStateOf("1") }
 
     val onDismissRequest = { showDialog = false }
-    val onConfirmation = { showDialog = false }
+    val onConfirmation = {
+        if (itemName.isNotBlank() && itemQuantity.isNotBlank()) {
+            val newItem = ShoppingItem(
+                id = shoppingItems.size + 1,
+                name = itemName,
+                quantity = itemQuantity.toInt()
+            )
+            shoppingItems = shoppingItems + newItem
+            showDialog = false
+            itemName = ""
+            itemQuantity = "1"
+        }
+    }
 
     Column(
         modifier = modifier.fillMaxSize(),
@@ -80,7 +83,7 @@ fun ShoppingList(modifier: Modifier = Modifier) {
                     Text("Add Shopping Item")
                 },
                 text = {
-                    Column (verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         OutlinedTextField(
                             value = itemName,
                             onValueChange = { itemName = it },
@@ -106,7 +109,7 @@ fun ShoppingList(modifier: Modifier = Modifier) {
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Button(onClick = {
-                            onDismissRequest()
+                            onConfirmation()
                         }, modifier = Modifier.width(100.dp)) {
                             Text("Add")
                         }
@@ -120,6 +123,4 @@ fun ShoppingList(modifier: Modifier = Modifier) {
             )
         }
     }
-
-
 }
