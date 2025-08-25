@@ -1,6 +1,5 @@
 package com.example.myshoppinglistapp
 
-import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -53,7 +52,7 @@ fun ShoppingList(modifier: Modifier = Modifier) {
             val newItem = ShoppingItem(
                 id = shoppingItems.size + 1,
                 name = itemName,
-                quantity = itemQuantity.toInt()
+                quantity = itemQuantity.toIntOrNull() ?: 1
             )
             shoppingItems = shoppingItems + newItem
             showDialog = false
@@ -62,10 +61,19 @@ fun ShoppingList(modifier: Modifier = Modifier) {
         }
     }
     val onEditClick: (Int) -> Unit = { id ->
-        Log.d("ShoppingList", "onEditClick called with id: $id")
+        shoppingItems = shoppingItems.map { item ->
+            if (item.id == id) item.copy(isEditing = true) else item
+        }
     }
     val onDeleteClick: (Int) -> Unit = { id ->
-        Log.d("ShoppingList", "onDeleteClick called with id: $id")
+        shoppingItems = shoppingItems.filterNot { item ->
+            item.id == id
+        }
+    }
+    val onSave: (ShoppingItem) -> Unit = { editedItem ->
+        shoppingItems = shoppingItems.map { item ->
+            if (item.id == editedItem.id) editedItem else item
+        }
     }
 
     Column(
@@ -87,11 +95,18 @@ fun ShoppingList(modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(shoppingItems) {
-                ShoppingListItem(
-                    item = it,
-                    onEditClick = onEditClick,
-                    onDeleteClick = onDeleteClick
-                )
+                if (it.isEditing) {
+                    ShoppingItemEditor(
+                        item = it,
+                        onSave = onSave
+                    )
+                } else {
+                    ShoppingListItem(
+                        item = it,
+                        onEditClick = onEditClick,
+                        onDeleteClick = onDeleteClick
+                    )
+                }
             }
         }
     }
@@ -176,6 +191,41 @@ fun ShoppingListItem(
             ) {
                 Icon(imageVector = Icons.Default.Delete, contentDescription = "Delete")
             }
+        }
+    }
+}
+
+@Composable
+fun ShoppingItemEditor(item: ShoppingItem, onSave: (ShoppingItem) -> Unit) {
+    var itemName by remember { mutableStateOf(item.name) }
+    var itemQuantity by remember { mutableStateOf(item.quantity.toString()) }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Absolute.SpaceBetween
+    ) {
+        OutlinedTextField(
+            value = itemName,
+            onValueChange = { itemName = it },
+            singleLine = true,
+            modifier = Modifier.width(180.dp),
+        )
+        OutlinedTextField(
+            value = itemQuantity,
+            onValueChange = { itemQuantity = it },
+            singleLine = true,
+            modifier = Modifier.width(80.dp),
+        )
+        Button(onClick = {
+            onSave(
+                item.copy(
+                    name = itemName,
+                    quantity = itemQuantity.toIntOrNull() ?: 1,
+                    isEditing = false
+                )
+            )
+        }) {
+            Text("Save")
         }
     }
 }
